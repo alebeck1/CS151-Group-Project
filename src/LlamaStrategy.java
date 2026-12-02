@@ -1,11 +1,15 @@
 import java.util.concurrent.CompletableFuture;
 /**
- * @version 1.0
- * @author Micael Colon/
+ * @version 2.0
+ * @author Micael Colon/Aidan Lebeck
  * */
 
-public abstract class LlamaStrategy implements LLMStrategy{
+public class LlamaStrategy implements LLMStrategy{
         private final OllamaClient ollamaClient;
+
+        public String getDisplayName() {
+            return "Llama";
+        }
 
         public LlamaStrategy(OllamaClient ollamaClient) {
             this.ollamaClient = ollamaClient;
@@ -14,7 +18,11 @@ public abstract class LlamaStrategy implements LLMStrategy{
         @Override
         public CompletableFuture<LLMResponse> generate(String question) {
             long startTime = System.currentTimeMillis();
-            return ollamaClient.generate()
+            return ollamaClient.generate("llama3.2:1b", question).thenApply(text -> {
+                long responseTime =  System.currentTimeMillis() - startTime;
+                return (new LLMResponse(getDisplayName(), text, ResponseStatus.SUCCESS, responseTime, ""));
+            });
+
         }
 
 }
