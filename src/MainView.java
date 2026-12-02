@@ -58,4 +58,17 @@ public class MainView extends JFrame {
         add(mainPanel);
 
     }
+
+    public JTextField getPromptField() {
+        return promptField;
+    }
+
+    public JButton getSubmitButton() {
+        return submitButton;
+    }
+
+    public List<LLMResponseView> getResponseViewList() {
+        return responseViewList;
+    }
+
 }
