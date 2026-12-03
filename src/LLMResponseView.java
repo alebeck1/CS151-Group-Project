@@ -1,3 +1,5 @@
+import javax.swing.*;
+
 /**
  * (CorndogCat/Alexander Fleming/Micael Colon/Aidan Lebeck) - How this LLMResponseView interacts with the
  * swing components seems a little vague. So I've made the assumption that
@@ -28,21 +30,21 @@ public class LLMResponseView implements ModelObserver {
      */
     @Override
     public void modelChanged() {
-        System.out.println("Obeservers notified and update!");
-        LLMResponse response = model.getResponse(modelString);
-        if (response != null) {
-            panel.setModelName(response.getModelName());
-            panel.setResponse(response.getText());
-            panel.setStatus(response.getStatus().toString());
-            if (response.getStatus() == ResponseStatus.SUCCESS) {
-                panel.setWaitTime(response.getResponseTimeMs() + " ms");
+        SwingUtilities.invokeLater(() -> {
+            System.out.println("Obeservers notified and update!");
+            LLMResponse response = model.getResponse(modelString);
+            if (response != null) {
+                panel.setModelName(response.getModelName());
+                panel.setResponse(response.getText());
+                panel.setStatus(response.getStatus().toString());
+                if (response.getStatus() == ResponseStatus.SUCCESS) {
+                    panel.setWaitTime(response.getResponseTimeMs() + " ms");
+                } else {
+                    panel.setWaitTime("");
+                }
+                panel.updatePanel();
             }
-            else {
-                panel.setWaitTime("");
-            }
-            panel.updatePanel();
-        }
-
+        });
     }
 
     /**

@@ -49,7 +49,7 @@ public class LLMController {
                                 }
                                 model.updateResponse(
                                         LLMName,
-                                        response);
+                                        result);
                             })
                             .exceptionally(error -> {
                                 long time = System.currentTimeMillis() - startTime;
