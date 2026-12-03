@@ -23,10 +23,19 @@ public class OllamaClient {
             String prompt) {
         System.out.println("Ollama Client generate notified!");
         // Create the JSON request body required by Ollama.
+        /*
         String json =
                 "{\"model\":\"" + modelName
                         + "\",\"prompt\":\"" + prompt
                         + "\",\"stream\":false}";
+
+         */
+        JsonObject httpsRequestBody = new JsonObject();
+        httpsRequestBody.addProperty("model", modelName);
+        httpsRequestBody.addProperty("prompt", prompt);
+        httpsRequestBody.addProperty("stream", false);
+
+        String json = httpsRequestBody.toString();
 
         // Build the HTTP request.
         HttpRequest request =
