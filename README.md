@@ -1,12 +1,12 @@
 # CS151-Group-Project
 #Team members
-Aidan Lebeck
-Alexander Fleming
+Aidan Lebeck,
+Alexander Fleming,
 Micael Colon
 
 The application must compile and run using:
 javac *.java
-java ShapeDisplayer
+java Driver
 
 Instructions:
 User will run the program through the Driver.Java class.
