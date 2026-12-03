@@ -102,4 +102,48 @@ public class LLMTests {
         LLMResponse r = q.getResponse("Mock");
         assertEquals(ResponseStatus.FAILED,r.getStatus());
     }
+    /**
+     * Tests that a mock strategy returns SUCCESS for a valid response.
+     */
+    @Test
+    public void testSuccessfulResponse() {
+        LLMResponse expected = new LLMResponse("Mock", "Hello World",
+                ResponseStatus.SUCCESS, 100, "");
+
+
+        LLMStrategy strategy = new MockLLMStrategy("Mock", CompletableFuture.completedFuture(expected));
+        LLMResponse actual = strategy.generate("Hello").join();
+
+
+        assertEquals(ResponseStatus.SUCCESS, actual.getStatus());
+        assertEquals("Hello World", actual.getText());
+    }
+
+
+    /**
+     * Tests MockLLMStrategy being used as an LLMStrategy.
+     */
+    @Test
+    public void testStrategySubstitution() {
+        LLMStrategy strategy = new MockLLMStrategy("Mock", CompletableFuture.completedFuture(
+                new LLMResponse("Mock", "Hello", ResponseStatus.SUCCESS, 100, "")));
+        assertEquals("Mock", strategy.getDisplayName());
+    }
+
+
+    /**
+     * Tests that an invalid LLM response is correctly identified.
+     */
+    @Test
+    public void testInvalidResponse() {
+        LLMResponse response = new LLMResponse("Mock", "", ResponseStatus.INVALID_RESPONSE,
+                100, "Empty Response Received");
+        LLMStrategy strategy = new MockLLMStrategy("Mock", CompletableFuture.completedFuture(response));
+        LLMResponse actual = strategy.generate("Hello").join();
+
+
+        assertEquals(ResponseStatus.INVALID_RESPONSE, actual.getStatus());
+        assertTrue(actual.getText().isBlank());
+    }
+
 }
