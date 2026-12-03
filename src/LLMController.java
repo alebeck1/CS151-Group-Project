@@ -26,50 +26,59 @@ public class LLMController {
 
 
         view.getSubmitButton().addActionListener(e -> {
-            String question = view.getPromptField().getText();
-            if((question != null) && question.length() != 0) {
-                model.startQuery(question);
-                for(int i = 0; i < strategies.size(); i++) {
-                    LLMStrategy strategy = strategies.get(i);
-                    String LLMName = strategy.getDisplayName();
-                    model.updateResponse(LLMName, new LLMResponse(LLMName,"",ResponseStatus.RUNNING,
-                            0,""));
-                    Long startTime = System.currentTimeMillis();
-                    //the portion (copy/paste) given by the assignment
-                    strategy.generate(question)
-                            .orTimeout(120, TimeUnit.SECONDS)
-                            .thenAccept(response -> {
-                                long time = System.currentTimeMillis() - startTime;
-                                LLMResponse result;
-                                if(response == null || response.getText() == null) {
-                                    result = new LLMResponse(LLMName,"", ResponseStatus.INVALID_RESPONSE,
-                                    time,"Empty Response Received");
-                                } else {
-                                    result = response;
-                                }
-                                model.updateResponse(
-                                        LLMName,
-                                        result);
-                            })
-                            .exceptionally(error -> {
-                                long time = System.currentTimeMillis() - startTime;
-                                LLMResponse result;
-                                Throwable err = error;
-                                while(err.getCause() != null) {
-                                    err = err.getCause();
-                                }
-                                if(err instanceof java.util.concurrent.TimeoutException) {
-                                    result = new LLMResponse(LLMName,"",
-                                            ResponseStatus.TIMEOUT,time,err.getMessage());
-                                } else {
-                                    result = new LLMResponse(LLMName,"",
-                                            ResponseStatus.FAILED,time,err.getMessage());
-                                }
-                                model.updateResponse(LLMName,result);
-                                return null;
-                            });
-                }
-            }
+           createResponses(view.getPromptField().getText());
         });
+    }
+
+    public LLMController(QuerySession m, List<LLMStrategy> strat) {
+        view = null;
+        strategies = strat;
+        model = m;
+    }
+
+    public void createResponses(String question) {
+        if((question != null) && question.length() != 0) {
+            model.startQuery(question);
+            for(int i = 0; i < strategies.size(); i++) {
+                LLMStrategy strategy = strategies.get(i);
+                String LLMName = strategy.getDisplayName();
+                model.updateResponse(LLMName, new LLMResponse(LLMName,"",ResponseStatus.RUNNING,
+                        0,""));
+                Long startTime = System.currentTimeMillis();
+                //the portion (copy/paste) given by the assignment
+                strategy.generate(question)
+                        .orTimeout(120, TimeUnit.SECONDS)
+                        .thenAccept(response -> {
+                            long time = System.currentTimeMillis() - startTime;
+                            LLMResponse result;
+                            if(response == null || response.getText() == null) {
+                                result = new LLMResponse(LLMName,"", ResponseStatus.INVALID_RESPONSE,
+                                        time,"Empty Response Received");
+                            } else {
+                                result = response;
+                            }
+                            model.updateResponse(
+                                    LLMName,
+                                    result);
+                        })
+                        .exceptionally(error -> {
+                            long time = System.currentTimeMillis() - startTime;
+                            LLMResponse result;
+                            Throwable err = error;
+                            while(err.getCause() != null) {
+                                err = err.getCause();
+                            }
+                            if(err instanceof java.util.concurrent.TimeoutException) {
+                                result = new LLMResponse(LLMName,"",
+                                        ResponseStatus.TIMEOUT,time,err.getMessage());
+                            } else {
+                                result = new LLMResponse(LLMName,"",
+                                        ResponseStatus.FAILED,time,err.getMessage());
+                            }
+                            model.updateResponse(LLMName,result);
+                            return null;
+                        });
+            }
+        }
     }
 }

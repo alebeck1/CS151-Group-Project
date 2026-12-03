@@ -102,6 +102,5 @@ public class QuerySession {
                 0, ""));
 
         notifyObservers();
-        System.out.print("Model was notified!");
     }
 }

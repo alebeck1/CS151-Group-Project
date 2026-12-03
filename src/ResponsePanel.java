@@ -53,6 +53,22 @@ public class ResponsePanel extends JPanel {
         repaint();
     }
 
+    public String getModelName() {
+        return modelName;
+    }
+
+    public String getWaitTime() {
+        return waitTime;
+    }
+
+    public String getResponse() {
+        return response;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
     public void setModelName(String modelName) {
         this.modelName = modelName;
     }
