@@ -17,6 +17,7 @@ public class LlamaStrategy implements LLMStrategy{
 
         @Override
         public CompletableFuture<LLMResponse> generate(String question) {
+            System.out.println("Model generate notified!");
             long startTime = System.currentTimeMillis();
             return ollamaClient.generate("llama3.2:1b", question).thenApply(text -> {
                 long responseTime =  System.currentTimeMillis() - startTime;

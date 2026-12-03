@@ -18,7 +18,7 @@ public class OllamaClient {
     public CompletableFuture<String> generate(
             String modelName,
             String prompt) {
-
+        System.out.println("Ollama Client generate notified!");
         // Create the JSON request body required by Ollama.
         String json =
                 "{\"model\":\"" + modelName

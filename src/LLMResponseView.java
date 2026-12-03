@@ -28,6 +28,7 @@ public class LLMResponseView implements ModelObserver {
      */
     @Override
     public void modelChanged() {
+        System.out.println("Obeservers notified and update!");
         LLMResponse response = model.getResponse(modelString);
         if (response != null) {
             panel.setModelName(response.getModelName());
