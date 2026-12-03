@@ -79,4 +79,27 @@ public class LLMTests {
        LLMResponse r = q.getResponse("Mock");
        assertEquals(ResponseStatus.TIMEOUT,r.getStatus());
     }
+
+    @Test
+    public void failure() {
+        class MockStrategy implements LLMStrategy {
+            @Override
+            public String getDisplayName() {
+                return "Mock";
+            }
+
+            @Override
+            public CompletableFuture<LLMResponse> generate(String question) {
+                return CompletableFuture.failedFuture(new RuntimeException("Mock failure"));
+            }
+        }
+
+        QuerySession q = new QuerySession();
+        List<LLMStrategy> m = List.of(new MockStrategy());
+        LLMController c = new LLMController(q,m);
+        c.createResponses("Question doesn't matter");
+
+        LLMResponse r = q.getResponse("Mock");
+        assertEquals(ResponseStatus.FAILED,r.getStatus());
+    }
 }
