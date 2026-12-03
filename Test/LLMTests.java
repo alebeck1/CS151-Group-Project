@@ -40,45 +40,6 @@ public class LLMTests {
         });
     }
 
-    @Test
-    public void timeOut() {
-        class MockStrategy implements LLMStrategy {
-            @Override
-            public String getDisplayName() {
-                return "Mock";
-            }
-
-            @Override
-            public CompletableFuture<LLMResponse> generate(String question) {
-                return CompletableFuture.supplyAsync(() -> {
-                   try {
-                       //needs 120 seconds for timeout
-                       Thread.sleep(130000);
-                   } catch (InterruptedException e) {
-                       Thread.currentThread().interrupt();
-                       throw new RuntimeException();
-                   }
-
-                   return new LLMResponse("Mock", "Shouldn't go through",
-                           ResponseStatus.SUCCESS,130000,"");
-                });
-            }
-        }
-
-        QuerySession q = new QuerySession();
-        List<LLMStrategy> m = List.of(new MockStrategy());
-        LLMController c = new LLMController(q,m);
-        c.createResponses("Question doesn't matter");
-
-        try {
-            Thread.sleep(130000);
-        } catch (InterruptedException e) {
-            throw new RuntimeException(e);
-        }
-
-       LLMResponse r = q.getResponse("Mock");
-       assertEquals(ResponseStatus.TIMEOUT,r.getStatus());
-    }
 
     @Test
     public void failure() {
@@ -144,6 +105,46 @@ public class LLMTests {
 
         assertEquals(ResponseStatus.INVALID_RESPONSE, actual.getStatus());
         assertTrue(actual.getText().isBlank());
+    }
+
+    @Test
+    public void timeOut() {
+        class MockStrategy implements LLMStrategy {
+            @Override
+            public String getDisplayName() {
+                return "Mock";
+            }
+
+            @Override
+            public CompletableFuture<LLMResponse> generate(String question) {
+                return CompletableFuture.supplyAsync(() -> {
+                    try {
+                        //needs 120 seconds for timeout
+                        Thread.sleep(130000);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                        throw new RuntimeException();
+                    }
+
+                    return new LLMResponse("Mock", "Shouldn't go through",
+                            ResponseStatus.SUCCESS,130000,"");
+                });
+            }
+        }
+
+        QuerySession q = new QuerySession();
+        List<LLMStrategy> m = List.of(new MockStrategy());
+        LLMController c = new LLMController(q,m);
+        c.createResponses("Question doesn't matter");
+
+        try {
+            Thread.sleep(130000);
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
+
+        LLMResponse r = q.getResponse("Mock");
+        assertEquals(ResponseStatus.TIMEOUT,r.getStatus());
     }
 
 }
