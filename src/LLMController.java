@@ -70,7 +70,6 @@ public class LLMController {
                             });
                 }
             }
-            view.getPromptField().setText("");
         });
     }
 }
