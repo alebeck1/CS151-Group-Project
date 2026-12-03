@@ -33,7 +33,9 @@ public class LLMController {
                     LLMStrategy strategy = strategies.get(i);
                     //the portion given by the assignment
                     strategy.generate(question)
-                            .orTimeout(5, TimeUnit.SECONDS)
+                            //.orTimeout(5, TimeUnit.SECONDS)
+                            // Testing with less time restrictions
+                            .orTimeout(45, TimeUnit.SECONDS)
                             .thenAccept(response ->
                                     model.updateResponse(
                                             strategy.getDisplayName(),

@@ -2,9 +2,13 @@ import javax.swing.*;
 import java.util.List;
 
 /**
- * Temporary class just made it for testing the GUI
+ * Class for driving the program.
  */
-public class ViewTester {
+public class Driver {
+    /**
+     * Main
+     * @param args a string of arguments
+     */
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
             QuerySession model = new  QuerySession();
