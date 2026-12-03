@@ -37,7 +37,7 @@ public class LLMController {
                     Long startTime = System.currentTimeMillis();
                     //the portion (copy/paste) given by the assignment
                     strategy.generate(question)
-                            .orTimeout(45, TimeUnit.SECONDS)
+                            .orTimeout(120, TimeUnit.SECONDS)
                             .thenAccept(response -> {
                                 long time = System.currentTimeMillis() - startTime;
                                 LLMResponse result;

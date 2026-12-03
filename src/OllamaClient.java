@@ -1,3 +1,6 @@
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -71,7 +74,7 @@ public class OllamaClient {
 
     // Extract the generated text from Ollama's JSON response.
     private String getResponseText(String json) {
-
+/*
         // Locate the beginning of the "response" value.
         String marker = "\"response\":\"";
 
@@ -86,6 +89,10 @@ public class OllamaClient {
 
         // Return only the generated response text.
         return json.substring(start, end);
+
+ */
+        JsonObject jsonObject = JsonParser.parseString(json).getAsJsonObject();
+        return jsonObject.get("response").getAsString();
     }
 }
 
