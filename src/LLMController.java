@@ -12,9 +12,8 @@ import java.util.concurrent.TimeUnit;
  * */
 public class LLMController {
     /**
-     * Doesn't really need these variables, it could just use the parameters
-     *      it's given since it doesn't alter them, just accesses them.
-     *      But I thought it useful incase the controller later needs to modify these.
+     * Variables mostly only needed for method/contruction separation and so the
+     * Junit tests work, in theory the contructor could do all of it without these variables.
      * */
     private MainView view;
     private QuerySession model;
@@ -37,6 +36,10 @@ public class LLMController {
         model = m;
     }
 
+    /**
+     * Sends the questions through the strategies and modifies the status,
+     *     finally, sends the information to the model.
+     * */
     public void createResponses(String question) {
         if((question != null) && question.length() != 0) {
             model.startQuery(question);
