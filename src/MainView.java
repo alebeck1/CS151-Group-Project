@@ -15,7 +15,6 @@ public class MainView extends JFrame {
     /**
      * Constructor
      * Makes the llm response views, registers observers, and sets the GUI elements.
-     * (Can definitely be made to look better than it is right now)
      * @param model the model that is observed by the response views
      */
     public MainView(QuerySession model) {
@@ -59,14 +58,26 @@ public class MainView extends JFrame {
 
     }
 
+    /**
+     * Getter for promptField.
+     * @return the promptField
+     */
     public JTextField getPromptField() {
         return promptField;
     }
 
+    /**
+     * Getter for submitButton.
+     * @return the submitButton
+     */
     public JButton getSubmitButton() {
         return submitButton;
     }
 
+    /**
+     * Getter for responseViewList.
+     * @return the responseViewList
+     */
     public List<LLMResponseView> getResponseViewList() {
         return responseViewList;
     }

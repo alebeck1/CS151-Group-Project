@@ -15,7 +15,8 @@ public class LLMResponseView implements ModelObserver {
     private final QuerySession model;
 
     /**
-     * Constructor, makes an LLMResponseView for the specified LLM.
+     * Constructor
+     * Makes an LLMResponseView for the specified LLM.
      * @param modelString the name of the LLM
      * @param model QuerySession model being observed
      */
