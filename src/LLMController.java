@@ -1,5 +1,3 @@
-import com.sun.tools.javac.Main;
-
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
@@ -15,6 +13,7 @@ public class LLMController {
     /**
      * Doesn't really need these variables, it could just use the parameters
      *      it's given since it doesn't alter them, just accesses them.
+     *      But I thought it useful incase the controller later needs to modify these.
      * */
     private MainView view;
     private QuerySession model;
@@ -29,24 +28,49 @@ public class LLMController {
         view.getSubmitButton().addActionListener(e -> {
             String question = view.getPromptField().getText();
             if((question != null) && question.length() != 0) {
+                model.startQuery(question);
                 for(int i = 0; i < strategies.size(); i++) {
                     LLMStrategy strategy = strategies.get(i);
-                    //the portion given by the assignment
+                    String LLMName = strategy.getDisplayName();
+                    model.updateResponse(LLMName, new LLMResponse(LLMName,"",ResponseStatus.RUNNING,
+                            0,""));
+                    Long startTime = System.currentTimeMillis();
+                    //the portion (copy/paste) given by the assignment
                     strategy.generate(question)
-                            //.orTimeout(5, TimeUnit.SECONDS)
-                            // Testing with less time restrictions
                             .orTimeout(45, TimeUnit.SECONDS)
-                            .thenAccept(response ->
-                                    model.updateResponse(
-                                            strategy.getDisplayName(),
-                                            response)
-                            )
+                            .thenAccept(response -> {
+                                long time = System.currentTimeMillis() - startTime;
+                                LLMResponse result;
+                                if(response == null || response.getText() == null) {
+                                    result = new LLMResponse(LLMName,"", ResponseStatus.INVALID_RESPONSE,
+                                    time,"Empty Response Received");
+                                } else {
+                                    result = response;
+                                }
+                                model.updateResponse(
+                                        LLMName,
+                                        result);
+                            })
                             .exceptionally(error -> {
-                                // handle timeout or failure
+                                long time = System.currentTimeMillis() - startTime;
+                                LLMResponse result;
+                                Throwable err = error;
+                                while(err.getCause() != null) {
+                                    err = err.getCause();
+                                }
+                                if(err instanceof java.util.concurrent.TimeoutException) {
+                                    result = new LLMResponse(LLMName,"",
+                                            ResponseStatus.TIMEOUT,time,err.getMessage());
+                                } else {
+                                    result = new LLMResponse(LLMName,"",
+                                            ResponseStatus.FAILED,time,err.getMessage());
+                                }
+                                model.updateResponse(LLMName,result);
                                 return null;
                             });
                 }
             }
+            view.getPromptField().setText("");
         });
     }
 }
